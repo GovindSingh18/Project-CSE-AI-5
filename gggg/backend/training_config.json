@@ -1,0 +1,41 @@
+{
+  "dataset": {
+    "path": "C:\\Users\\bhara\\.cache\\kagglehub\\datasets\\hungle3401\\faceforensics\\versions\\1\\FF++",
+    "real_dir": "real",
+    "fake_dir": "fake",
+    "supported_formats": [".mp4", ".avi", ".mov", ".jpg", ".png"],
+    "test_split": 0.2,
+    "validation_split": 0.1
+  },
+  "model": {
+    "pretrained_model": "prithivMLmods/Deep-Fake-Detector-Model",
+    "fallback_model": "google/vit-base-patch16-224-in21k",
+    "num_labels": 2,
+    "label_map": {
+      "0": "real",
+      "1": "fake"
+    }
+  },
+  "training": {
+    "num_epochs": 3,
+    "batch_size_train": 8,
+    "batch_size_eval": 8,
+    "learning_rate": 2e-5,
+    "warmup_steps": 500,
+    "weight_decay": 0.01,
+    "logging_steps": 100,
+    "eval_strategy": "epoch",
+    "save_strategy": "epoch",
+    "output_dir": "./deepfake_model",
+    "final_model_dir": "./deepfake_model_final"
+  },
+  "video_processing": {
+    "max_frames_per_video": 5,
+    "frame_extraction_method": "uniform_sampling"
+  },
+  "detection_thresholds": {
+    "threat_threshold": 0.65,
+    "suspicious_threshold_lower": 0.40,
+    "suspicious_threshold_upper": 0.65
+  }
+}

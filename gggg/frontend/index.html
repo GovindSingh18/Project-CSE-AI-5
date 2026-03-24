@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VeriFace | Advanced Forensic AI</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+</head>
+
+<body>
+
+    <!-- AUTHENTICATION OVERLAY -->
+    <div id="auth-overlay">
+        <div class="auth-card">
+            <div class="vf-logo-container">
+                <div class="vf-logo"><span class="vf-mark">VF</span></div>
+                <h1>VeriFace</h1>
+                <p class="subtitle" id="auth-title">Forensic AI Platform</p>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm" onsubmit="handleAuth(event, 'login')">
+                <div class="input-group">
+                    <label>Email or Phone</label>
+                    <input type="text" id="loginId" placeholder="forensic@veriface.ai or +1..." required />
+                </div>
+                <div class="input-group">
+                    <label>Security Key</label>
+                    <input type="password" placeholder="••••••••" required />
+                </div>
+                <button type="submit" id="loginBtn" class="btn-primary">Authorize Session</button>
+                <p class="helper-text">
+                    New Operator?
+                    <button type="button" class="btn-link" onclick="toggleAuthMode('signup')">Enroll Now</button>
+                </p>
+            </form>
+
+            <!-- Signup Form -->
+            <form id="signupForm" class="hidden" onsubmit="handleAuth(event, 'signup')">
+                <div class="input-group">
+                    <label>Full Name</label>
+                    <input type="text" id="signupName" placeholder="Agent Name" required />
+                </div>
+                <div class="input-group">
+                    <label>Email / Phone</label>
+                    <input type="text" id="signupContact" placeholder="name@org.ai" required />
+                </div>
+                <button type="submit" id="signupBtn" class="btn-primary">Initialize Enrollment</button>
+                <p class="helper-text">
+                    Already enrolled?
+                    <button type="button" class="btn-link" onclick="toggleAuthMode('login')">Back to Login</button>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN APPLICATION -->
+    <div id="main-app">
+        <aside>
+            <div class="sidebar-brand">
+                <div class="vf-logo vf-logo-sm"><span class="vf-mark" style="font-size:14px">VF</span></div>
+                <span class="brand-text">VeriFace</span>
+            </div>
+
+            <nav>
+                <div class="nav-section-label">Main Menu</div>
+                <button onclick="showPage('dashboard')" id="nav-dashboard" class="nav-btn active">
+                    <i class="fa-solid fa-chart-pie"></i> Overview
+                </button>
+                <button onclick="showPage('scanner')" id="nav-scanner" class="nav-btn">
+                    <i class="fa-solid fa-user-secret"></i> Forensic Engine
+                </button>
+                <button onclick="showPage('history')" id="nav-history" class="nav-btn">
+                    <i class="fa-solid fa-box-archive"></i> Scan Archives
+                </button>
+
+                <div class="nav-section-label">System</div>
+                <button onclick="showPage('settings')" id="nav-settings" class="nav-btn">
+                    <i class="fa-solid fa-sliders"></i> Configuration
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-profile-card">
+                    <div class="user-avatar" id="userAvatar">A</div>
+                    <div class="user-info">
+                        <div class="user-name" id="userNameDisplay">Agent</div>
+                        <div class="user-contact" id="userContactDisplay">demo@veriface.ai</div>
+                    </div>
+                </div>
+                <button onclick="logout()" class="nav-btn logout-btn">
+                    <i class="fa-solid fa-power-off"></i> Terminate Session
+                </button>
+            </div>
+        </aside>
+
+        <main>
+            <header class="header">
+                <div>
+                    <span class="page-title-label" id="page-title">DASHBOARD OVERVIEW</span>
+                </div>
+                <div class="header-right">
+                    <div class="status-badge">
+                        <div class="status-dot online"></div>
+                        <span class="status-text online">SYSTEM SECURE</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-area">
+
+                <!-- DASHBOARD PAGE -->
+                <section id="page-dashboard">
+                    <div class="stats-grid">
+                        <div class="card">
+                            <i class="fa-solid fa-images stat-icon text-cyan"></i>
+                            <div class="stat-label">Total Scans</div>
+                            <div class="big-stat" id="stat-total">0</div>
+                            <div class="stat-sub" id="stat-total-sub">0 images analysed</div>
+                        </div>
+                        <div class="card">
+                            <i class="fa-solid fa-shield-halved stat-icon text-green"></i>
+                            <div class="stat-label">Avg Confidence</div>
+                            <div class="big-stat text-cyan" id="stat-confidence">—</div>
+                            <div class="stat-sub">Across all analyses</div>
+                        </div>
+                        <div class="card">
+                            <i class="fa-solid fa-triangle-exclamation stat-icon text-red"></i>
+                            <div class="stat-label">Threats Detected</div>
+                            <div class="big-stat text-red" id="stat-threats">0</div>
+                            <div class="stat-sub" id="stat-threats-sub">0 deepfakes found</div>
+                        </div>
+                        <div class="card">
+                            <i class="fa-solid fa-chart-line stat-icon text-purple"></i>
+                            <div class="stat-label">Threat Rate</div>
+                            <div class="big-stat text-purple" id="stat-rate">—</div>
+                            <div class="stat-sub">Percentage of anomalies</div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <div class="card">
+                            <h3
+                                style="margin-bottom: 20px; font-size: 14px; color: var(--text-secondary); text-transform: uppercase;">
+                                Aggregate Metaphor Analysis</h3>
+
+                            <div class="threat-bar-item">
+                                <div class="threat-bar-label"><span>Authenticity</span><span id="bar-auth">0%</span>
+                                </div>
+                                <div class="threat-bar-track">
+                                    <div class="threat-bar-fill fill-green" id="fill-auth" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <div class="threat-bar-item">
+                                <div class="threat-bar-label"><span>Deepfake Probability</span><span
+                                        id="bar-deep">0%</span></div>
+                                <div class="threat-bar-track">
+                                    <div class="threat-bar-fill fill-red" id="fill-deep" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <div class="threat-bar-item">
+                                <div class="threat-bar-label"><span>Spatial Manipulation</span><span
+                                        id="bar-manip">0%</span></div>
+                                <div class="threat-bar-track">
+                                    <div class="threat-bar-fill fill-warn" id="fill-manip" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <div class="threat-bar-item">
+                                <div class="threat-bar-label"><span>GAN Traces</span><span id="bar-gan">0%</span></div>
+                                <div class="threat-bar-track">
+                                    <div class="threat-bar-fill fill-purple" id="fill-gan" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <div
+                                style="margin-top: 30px; font-size: 11px; color: var(--text-muted); padding-top: 15px; border-top: 1px dashed var(--border-color);">
+                                Last Analysis: <span id="dash-last-time" style="color: var(--text-secondary);">—</span>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div
+                                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                                <h3 style="font-size: 14px; color: var(--text-secondary); text-transform: uppercase;">
+                                    Recent Activity</h3>
+                                <div class="activity-badge" style="background: rgba(30, 41, 59, 0.8); color: white;"
+                                    id="activity-count">0 events</div>
+                            </div>
+                            <div id="activity-feed">
+                                <div class="empty-archives" style="padding: 30px 0;">
+                                    <i class="fa-solid fa-inbox"></i>
+                                    <p>No scans yet. Run your first analysis.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SCANNER PAGE -->
+                <section id="page-scanner" class="hidden">
+                    <div style="display: grid; grid-template-columns: 1fr 340px; gap: 24px;">
+
+                        <div class="card" style="padding: 0; display: flex; flex-direction: column; min-height: 500px;">
+                            <div class="scanner-header"
+                                style="padding: 16px 24px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+                                <div style="font-size: 13px; font-weight: 700; color: white;">Analysis Viewport</div>
+                                <div style="display: flex; gap: 10px;">
+                                    <button class="btn-secondary" style="padding: 6px 12px; font-size: 11px;"
+                                        id="resetBtn" onclick="resetScanner()" class="hidden"><i
+                                            class="fa-solid fa-rotate-right"></i> Reset</button>
+                                </div>
+                            </div>
+
+                            <div id="dropZone" class="scanner-viewport"
+                                style="flex: 1; position: relative; display: flex; align-items: center; justify-content: center; background: url('data:image/svg+xml;utf8,<svg width=\'20\' height=\'20\' viewBox=\'0 0 20 20\' xmlns=\'http://www.w3.org/2000/svg\'><circle cx=\'1\' cy=\'1\' r=\'1\' fill=\'rgba(255,255,255,0.05)\'/></svg>'); padding: 24px;"
+                                ondragover="handleDragOver(event)" ondragleave="handleDragLeave()"
+                                ondrop="handleDrop(event)">
+
+                                <div id="uploadUI" style="text-align: center; cursor: pointer;"
+                                    onclick="document.getElementById('fileInput').click()">
+                                    <input type="file" id="fileInput" class="hidden" accept="image/*"
+                                        onchange="handleFile(this)" />
+                                    <div
+                                        style="width: 80px; height: 80px; background: rgba(30, 41, 59, 0.8); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 32px; color: var(--accent-cyan); border: 2px dashed rgba(6, 182, 212, 0.3);">
+                                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                                    </div>
+                                    <h3 style="color: white; margin-bottom: 8px; font-size: 18px;">Drag & Drop Image
+                                        Here</h3>
+                                    <p style="color: var(--text-muted); font-size: 13px;">or click to browse from system
+                                    </p>
+                                    <div
+                                        style="margin-top: 20px; display: inline-block; padding: 6px 12px; border-radius: 6px; background: rgba(255, 255, 255, 0.05); font-size: 11px; color: var(--text-secondary); letter-spacing: 1px;">
+                                        SUPPORTS JPG, PNG, WEBP</div>
+                                </div>
+
+                                <div id="previewUI" class="hidden"
+                                    style="width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; position: relative;">
+                                    <img id="imagePreview"
+                                        style="max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,0.5);" />
+
+                                    <div id="scanOverlay" class="hidden"
+                                        style="position: absolute; inset: 0; background: rgba(2, 6, 23, 0.7); backdrop-filter: blur(4px); display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 8px;">
+                                        <div class="scan-line"
+                                            style="position: absolute; width: 100%; height: 2px; background: var(--accent-cyan); box-shadow: 0 0 15px var(--accent-cyan), 0 0 30px var(--accent-cyan); top: 0; animation: scanLine 2s linear infinite;">
+                                        </div>
+                                        <div
+                                            style="width: 60px; height: 60px; border: 3px solid rgba(6, 182, 212, 0.2); border-top-color: var(--accent-cyan); border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 20px;">
+                                        </div>
+                                        <div id="scanPercent"
+                                            style="font-size: 24px; font-family: 'JetBrains Mono', monospace; font-weight: 700; color: white;">
+                                            0%</div>
+                                        <div id="scanStatusText"
+                                            style="font-size: 11px; font-weight: 700; color: var(--accent-cyan); letter-spacing: 2px; margin-top: 10px; text-transform: uppercase;">
+                                            INITIALIZING...</div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <!-- Analysis Panel -->
+                        <div style="display: flex; flex-direction: column; gap: 16px;">
+
+                            <button id="scanBtn" class="scan-btn" disabled>
+                                <i class="fa-solid fa-magnifying-glass-chart"></i> Upload an Image First
+                            </button>
+
+                            <div class="card result-panel">
+                                <div
+                                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border-color);">
+                                    <h3 style="font-size: 13px; color: white;">Analysis Report</h3>
+                                    <span id="result-badge" class="activity-badge"
+                                        style="background: rgba(30, 41, 59, 0.8);">Awaiting Input</span>
+                                </div>
+
+                                <div id="resultVerdict" class="result-verdict verdict-pending">
+                                    <div class="verdict-icon">🔍</div>
+                                    <div>
+                                        <div class="verdict-label">Status</div>
+                                        <div class="verdict-text" style="color: var(--text-secondary);">No Image Loaded
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div id="confidenceCircle" style="display: none; text-align: center; margin: 30px 0;">
+                                    <div style="position: relative; width: 100px; height: 100px; margin: 0 auto;">
+                                        <svg width="100" height="100" viewBox="0 0 100 100">
+                                            <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,0.05)"
+                                                stroke-width="6" />
+                                            <circle id="confCircleFill" cx="50" cy="50" r="40" fill="none"
+                                                stroke="var(--success)" stroke-width="6" stroke-linecap="round"
+                                                stroke-dasharray="251.2" stroke-dashoffset="251.2"
+                                                style="transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset 1s ease-out, stroke 0.3s;" />
+                                        </svg>
+                                        <div
+                                            style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                                            <div id="confPct"
+                                                style="font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700;">
+                                                --</div>
+                                            <div
+                                                style="font-size: 8px; color: var(--text-muted); text-transform: uppercase;">
+                                                Confidence</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div id="metricsBlock" style="display: none;">
+                                    <div class="metric-row">
+                                        <span class="metric-label">Deepfake Probability</span>
+                                        <span class="metric-value mono" id="m-deepfake">--</span>
+                                    </div>
+                                    <div class="metric-row">
+                                        <span class="metric-label">Face Count</span>
+                                        <span class="metric-value" id="m-faces">--</span>
+                                    </div>
+                                    <div class="metric-row">
+                                        <span class="metric-label">GAN Manipulation</span>
+                                        <span class="metric-value" id="m-gan">--</span>
+                                    </div>
+                                    <div class="metric-row">
+                                        <span class="metric-label">Est. Compression</span>
+                                        <span class="metric-value mono" id="m-compress">--</span>
+                                    </div>
+                                    <div class="metric-row">
+                                        <span class="metric-label">Timestamp</span>
+                                        <span class="metric-value mono" id="m-time"
+                                            style="color: var(--text-muted); font-size: 11px;">--</span>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </div>
+                </section>
+
+                <!-- HISTORY PAGE -->
+                <section id="page-history" class="hidden">
+                    <div class="card"
+                        style="margin-bottom: 20px; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center;">
+                        <div style="display: flex; gap: 16px; align-items: center;">
+                            <div class="input-group" style="margin: 0; position: relative;">
+                                <i class="fa-solid fa-search"
+                                    style="position: absolute; left: 14px; top: 12px; color: var(--text-muted); font-size: 12px;"></i>
+                                <input type="text" id="archiveSearch" placeholder="Search files..."
+                                    style="padding: 10px 14px 10px 36px; width: 250px; background: rgba(15, 23, 42, 0.8);"
+                                    oninput="filterArchives()" />
+                            </div>
+
+                            <select id="verdictFilter" class="form-select" onchange="filterArchives()"
+                                style="background: rgba(15, 23, 42, 0.8); color: white; border: 1px solid var(--border-color); padding: 10px 14px; border-radius: 10px; font-family: inherit; font-size: 13px; outline: none;">
+                                <option value="all">All Verdicts</option>
+                                <option value="threat">Threats</option>
+                                <option value="suspicious">Suspicious</option>
+                                <option value="safe">Authentic</option>
+                            </select>
+
+                            <select id="sortFilter" class="form-select" onchange="filterArchives()"
+                                style="background: rgba(15, 23, 42, 0.8); color: white; border: 1px solid var(--border-color); padding: 10px 14px; border-radius: 10px; font-family: inherit; font-size: 13px; outline: none;">
+                                <option value="newest">Newest First</option>
+                                <option value="oldest">Oldest First</option>
+                                <option value="confidence">Highest Confidence</option>
+                            </select>
+                        </div>
+
+                        <div style="display: flex; align-items: center; gap: 16px;">
+                            <span id="archives-count-label"
+                                style="font-size: 12px; color: var(--text-muted); font-weight: 600;">0 records</span>
+                            <button id="clearBtn" class="btn-secondary"
+                                style="color: var(--danger-light); border-color: rgba(239, 68, 68, 0.3); display: none;"
+                                onclick="if(confirm('Clear all archives?')) clearArchives()">
+                                <i class="fa-solid fa-trash-can"></i> Clear All
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card" style="padding: 0; overflow: hidden;">
+                        <table class="data-table" id="archivesTable"
+                            style="display: none; width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr>
+                                    <th
+                                        style="text-align: left; padding: 16px 20px; font-size: 11px; text-transform: uppercase; color: var(--text-muted); border-bottom: 1px solid var(--border-color);">
+                                        Source File</th>
+                                    <th
+                                        style="text-align: left; padding: 16px 20px; font-size: 11px; text-transform: uppercase; color: var(--text-muted); border-bottom: 1px solid var(--border-color);">
+                                        Verdict</th>
+                                    <th
+                                        style="text-align: left; padding: 16px 20px; font-size: 11px; text-transform: uppercase; color: var(--text-muted); border-bottom: 1px solid var(--border-color);">
+                                        Confidence</th>
+                                    <th
+                                        style="text-align: left; padding: 16px 20px; font-size: 11px; text-transform: uppercase; color: var(--text-muted); border-bottom: 1px solid var(--border-color);">
+                                        DF Prob.</th>
+                                    <th
+                                        style="text-align: left; padding: 16px 20px; font-size: 11px; text-transform: uppercase; color: var(--text-muted); border-bottom: 1px solid var(--border-color);">
+                                        Faces</th>
+                                    <th
+                                        style="text-align: left; padding: 16px 20px; font-size: 11px; text-transform: uppercase; color: var(--text-muted); border-bottom: 1px solid var(--border-color);">
+                                        Time</th>
+                                    <th
+                                        style="text-align: right; padding: 16px 20px; font-size: 11px; text-transform: uppercase; color: var(--text-muted); border-bottom: 1px solid var(--border-color);">
+                                        Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="archivesBody">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+
+                        <div id="emptyArchives" class="empty-archives">
+                            <i class="fa-solid fa-folder-open text-muted"
+                                style="font-size: 48px; margin-bottom: 16px; opacity: 0.5;"></i>
+                            <h3 style="color: white; margin-bottom: 8px;">No Archives Found</h3>
+                            <p>Upload and analyze images to generate reports.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SETTINGS PAGE -->
+                <section id="page-settings" class="hidden">
+                    <div style="display: grid; grid-template-columns: 240px 1fr; gap: 30px;">
+
+                        <div class="card" style="padding: 16px;">
+                            <button class="settings-tab active" id="stab-profile"
+                                onclick="showSettingsTab('profile')">Profile Info</button>
+                            <button class="settings-tab" id="stab-engine" onclick="showSettingsTab('engine')">Forensic
+                                Engine</button>
+                            <button class="settings-tab" id="stab-notifications"
+                                onclick="showSettingsTab('notifications')">Notifications</button>
+                            <button class="settings-tab" id="stab-danger" onclick="showSettingsTab('danger')"
+                                style="color: var(--danger-light);"><i class="fa-solid fa-triangle-exclamation"></i>
+                                Danger Zone</button>
+                        </div>
+
+                        <div>
+                            <!-- Profile Tab -->
+                            <div id="stab-content-profile" class="settings-content active">
+                                <div class="card">
+                                    <h3 style="margin-bottom: 24px; color: white;">Operator Profile</h3>
+
+                                    <div class="input-group">
+                                        <label>Operator Name</label>
+                                        <input type="text" id="setting-name" />
+                                    </div>
+
+                                    <div class="input-group" style="margin-top: 20px;">
+                                        <label>Contact Identifier (Read-Only)</label>
+                                        <input type="text" id="setting-contact" readonly />
+                                    </div>
+
+                                    <div class="input-group" style="margin-top: 20px;">
+                                        <label>Security Clearance Level</label>
+                                        <input type="text" value="Level 4 (Forensic Analyst)" readonly />
+                                    </div>
+
+                                    <button class="btn-primary"
+                                        style="margin-top: 20px; width: max-content; padding: 10px 24px;"
+                                        onclick="saveProfile()">Save Changes</button>
+                                </div>
+                            </div>
+
+                            <!-- Engine Tab -->
+                            <div id="stab-content-engine" class="settings-content">
+                                <div class="card">
+                                    <h3 style="margin-bottom: 24px; color: white;">Engine Configuration</h3>
+
+                                    <div class="setting-row"
+                                        style="display: flex; justify-content: space-between; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--border-color);">
+                                        <div>
+                                            <div
+                                                style="font-weight: 600; font-size: 14px; color: white; margin-bottom: 4px;">
+                                                Heuristic Approximation Model</div>
+                                            <div style="font-size: 12px; color: var(--text-muted);">Use simplified ELA
+                                                instead of full neural net for speed</div>
+                                        </div>
+                                        <button class="toggle-btn on" onclick="toggleSetting(this)">
+                                            <div class="toggle-knob"></div>
+                                        </button>
+                                    </div>
+
+                                    <div class="setting-row"
+                                        style="display: flex; justify-content: space-between; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--border-color);">
+                                        <div>
+                                            <div
+                                                style="font-weight: 600; font-size: 14px; color: white; margin-bottom: 4px;">
+                                                Face Isolation Mode</div>
+                                            <div style="font-size: 12px; color: var(--text-muted);">Crop and analyze
+                                                detected faces separately</div>
+                                        </div>
+                                        <button class="toggle-btn on" onclick="toggleSetting(this)">
+                                            <div class="toggle-knob"></div>
+                                        </button>
+                                    </div>
+
+                                    <div class="setting-row"
+                                        style="display: flex; justify-content: space-between; align-items: center; padding: 16px 0;">
+                                        <div>
+                                            <div
+                                                style="font-weight: 600; font-size: 14px; color: white; margin-bottom: 4px;">
+                                                Aggressive Flagging</div>
+                                            <div style="font-size: 12px; color: var(--text-muted);">Mark as threat on
+                                                lower probability thresholds</div>
+                                        </div>
+                                        <button class="toggle-btn" onclick="toggleSetting(this)">
+                                            <div class="toggle-knob"></div>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Notifications Tab -->
+                            <div id="stab-content-notifications" class="settings-content">
+                                <div class="card">
+                                    <h3 style="margin-bottom: 24px; color: white;">Alert Preferences</h3>
+                                    <p style="color: var(--text-muted); font-size: 13px;">Configure how you receive
+                                        system alerts.</p>
+                                </div>
+                            </div>
+
+                            <!-- Danger Tab -->
+                            <div id="stab-content-danger" class="settings-content">
+                                <div class="card" style="border-color: rgba(239, 68, 68, 0.4);">
+                                    <h3 style="margin-bottom: 16px; color: var(--danger-light);"><i
+                                            class="fa-solid fa-triangle-exclamation"></i> Danger Zone</h3>
+
+                                    <div
+                                        style="padding: 16px; border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 12px; background: rgba(239, 68, 68, 0.05); margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center;">
+                                        <div>
+                                            <div
+                                                style="font-weight: 600; font-size: 14px; color: white; margin-bottom: 4px;">
+                                                Reset System Statistics</div>
+                                            <div style="font-size: 12px; color: var(--text-muted);">Clear all aggregated
+                                                dashboard metrics. Required admin validation.</div>
+                                        </div>
+                                        <button class="btn-secondary"
+                                            style="color: var(--danger-light); border-color: rgba(239, 68, 68, 0.4);"
+                                            onclick="if(confirm('Reset all stats? This cannot be undone.')) resetStats()">Reset
+                                            Stats</button>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="toast">
+        <span id="toast-icon" style="margin-right: 10px;">✅</span>
+        <span id="toast-msg">Action completed.</span>
+    </div>
+
+    <script src="script.js"></script>
+
+    <style>
+        /* Additional styling for dynamic JS classes */
+        .scan-btn {
+            width: 100%;
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px dashed var(--border-color);
+            color: var(--text-muted);
+            padding: 16px;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: not-allowed;
+            transition: all 0.3s;
+        }
+
+        .scan-btn.ready {
+            background: linear-gradient(135deg, #0891b2, #3b82f6);
+            border: none;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(6, 182, 212, 0.3);
+        }
+
+        .scan-btn.ready:hover {
+            box-shadow: 0 8px 25px rgba(6, 182, 212, 0.5);
+            transform: translateY(-1px);
+        }
+
+        .scan-btn.scanning {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid var(--accent-cyan);
+            color: var(--accent-cyan);
+            cursor: wait;
+        }
+
+        .result-verdict {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px;
+            border-radius: 12px;
+            background: rgba(30, 41, 59, 0.4);
+            border: 1px solid var(--border-color);
+        }
+
+        .verdict-pending {
+            border-style: dashed;
+        }
+
+        .verdict-positive {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        .verdict-negative {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .verdict-icon {
+            font-size: 24px;
+        }
+
+        .verdict-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            font-weight: 700;
+        }
+
+        .verdict-text {
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .metric-row:last-child {
+            border-bottom: none;
+        }
+
+        .metric-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .metric-value {
+            font-size: 13px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .empty-archives {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+
+        .file-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .file-thumb {
+            width: 36px;
+            height: 36px;
+            border-radius: 6px;
+            object-fit: cover;
+            border: 1px solid var(--border-color);
+        }
+
+        .file-thumb-placeholder {
+            width: 36px;
+            height: 36px;
+            border-radius: 6px;
+            background: rgba(30, 41, 59, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+        }
+
+        .file-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: white;
+            max-width: 150px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .file-size {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .verdict-pill {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 12px;
+            text-transform: uppercase;
+        }
+
+        .pill-threat {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger-light);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .pill-suspicious {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .pill-safe {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .conf-bar {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .conf-mini-bar {
+            width: 80px;
+            height: 4px;
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .conf-mini-fill {
+            height: 100%;
+            border-radius: 2px;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: color 0.2s;
+            font-size: 14px;
+            padding: 6px;
+        }
+
+        .action-btn:hover {
+            color: var(--danger-light);
+        }
+
+        .settings-tab {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 12px 16px;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 4px;
+        }
+
+        .settings-tab:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+        }
+
+        .settings-tab.active {
+            background: rgba(6, 182, 212, 0.15);
+            color: var(--accent-cyan);
+        }
+
+        .settings-content {
+            display: none;
+        }
+
+        .settings-content.active {
+            display: block;
+            animation: fadeIn 0.4s;
+        }
+
+        .toggle-btn {
+            width: 44px;
+            height: 24px;
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .toggle-btn.on {
+            background: var(--accent-cyan);
+            border-color: var(--accent-cyan);
+        }
+
+        .toggle-knob {
+            width: 18px;
+            height: 18px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: all 0.3s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .toggle-btn.on .toggle-knob {
+            left: 22px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border-color);
+            padding: 16px 24px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 10000;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Classes needed by script.js but missing in style.css */
+        .fill-green {
+            background: var(--success);
+        }
+
+        .fill-red {
+            background: var(--danger);
+        }
+
+        .fill-warn {
+            background: var(--warning);
+        }
+
+        .fill-purple {
+            background: var(--accent-purple);
+        }
+
+        .spinner {
+            animation: spin 1s linear infinite;
+        }
+    </style>
+</body>
+
+</html>
