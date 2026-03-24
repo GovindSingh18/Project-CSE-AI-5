@@ -1,10 +1,4 @@
-/**
- * VeriFace — Forensic AI Platform
- * Standalone frontend logic (no backend required)
- */
-
-// ===================== STATE =====================
-let currentUser = { name: "Agent", contact: "" };
+﻿let currentUser = { name: "Agent", contact: "" };
 let scanHistory = [];
 let stats = { total: 0, threats: 0, totalConf: 0 };
 let scannerState = "idle";
@@ -153,7 +147,7 @@ function setScannerState(state) {
 function resetResultPanel(statusText, badgeText) {
   document.getElementById("resultVerdict").className = "result-verdict verdict-pending";
   document.getElementById("resultVerdict").innerHTML = `
-    <div class="verdict-icon">🔍</div>
+    <div class="verdict-icon">ðŸ”</div>
     <div><div class="verdict-label">Status</div>
     <div class="verdict-text" style="color:var(--text-secondary)">${statusText}</div></div>`;
   document.getElementById("result-badge").innerText = badgeText;
@@ -221,22 +215,22 @@ function completeScan(data) {
 
   if (isThreat) {
     verdictEl.className = "result-verdict verdict-positive";
-    verdictEl.innerHTML = `<div class="verdict-icon">⚠️</div><div><div class="verdict-label">Verdict</div><div class="verdict-text" style="color:var(--danger-light)">DEEPFAKE DETECTED</div></div>`;
-    badgeEl.innerText = "⚠ Threat";
+    verdictEl.innerHTML = `<div class="verdict-icon">âš ï¸</div><div><div class="verdict-label">Verdict</div><div class="verdict-text" style="color:var(--danger-light)">DEEPFAKE DETECTED</div></div>`;
+    badgeEl.innerText = "âš  Threat";
     badgeEl.style.background = "rgba(239,68,68,0.15)";
     badgeEl.style.color = "var(--danger-light)";
   } else if (isSuspicious) {
     verdictEl.className = "result-verdict";
     verdictEl.style.background = "rgba(245,158,11,0.1)";
     verdictEl.style.border = "1px solid rgba(245,158,11,0.2)";
-    verdictEl.innerHTML = `<div class="verdict-icon">🟡</div><div><div class="verdict-label">Verdict</div><div class="verdict-text" style="color:#fbbf24">SUSPICIOUS</div></div>`;
-    badgeEl.innerText = "⚡ Review";
+    verdictEl.innerHTML = `<div class="verdict-icon">ðŸŸ¡</div><div><div class="verdict-label">Verdict</div><div class="verdict-text" style="color:#fbbf24">SUSPICIOUS</div></div>`;
+    badgeEl.innerText = "âš¡ Review";
     badgeEl.style.background = "rgba(245,158,11,0.15)";
     badgeEl.style.color = "#fbbf24";
   } else {
     verdictEl.className = "result-verdict verdict-negative";
-    verdictEl.innerHTML = `<div class="verdict-icon">✅</div><div><div class="verdict-label">Verdict</div><div class="verdict-text" style="color:#34d399">AUTHENTIC</div></div>`;
-    badgeEl.innerText = "✓ Safe";
+    verdictEl.innerHTML = `<div class="verdict-icon">âœ…</div><div><div class="verdict-label">Verdict</div><div class="verdict-text" style="color:#34d399">AUTHENTIC</div></div>`;
+    badgeEl.innerText = "âœ“ Safe";
     badgeEl.style.background = "rgba(16,185,129,0.15)";
     badgeEl.style.color = "#34d399";
   }
@@ -276,9 +270,9 @@ function completeScan(data) {
 
   setScannerState("done");
   showToast(
-    isThreat ? "⚠ Threat detected — deepfake confirmed!" :
-      isSuspicious ? "⚡ Suspicious content flagged." :
-        "✓ Image verified as authentic.",
+    isThreat ? "âš  Threat detected â€” deepfake confirmed!" :
+      isSuspicious ? "âš¡ Suspicious content flagged." :
+        "âœ“ Image verified as authentic.",
     isThreat ? "error" : isSuspicious ? "warn" : "success"
   );
   refreshDashboard();
@@ -313,10 +307,10 @@ function resetScanner() {
 function refreshDashboard() {
   document.getElementById("stat-total").innerText = stats.total;
   document.getElementById("stat-total-sub").innerText = stats.total === 1 ? "1 image analysed" : `${stats.total} images analysed`;
-  document.getElementById("stat-confidence").innerText = stats.total > 0 ? Math.round(stats.totalConf / stats.total) + "%" : "—";
+  document.getElementById("stat-confidence").innerText = stats.total > 0 ? Math.round(stats.totalConf / stats.total) + "%" : "â€”";
   document.getElementById("stat-threats").innerText = Math.floor(stats.threats);
   document.getElementById("stat-threats-sub").innerText = `${Math.floor(stats.threats)} deepfake${Math.floor(stats.threats) !== 1 ? "s" : ""} found`;
-  document.getElementById("stat-rate").innerText = stats.total > 0 ? Math.round((Math.floor(stats.threats) / stats.total) * 100) + "%" : "—";
+  document.getElementById("stat-rate").innerText = stats.total > 0 ? Math.round((Math.floor(stats.threats) / stats.total) * 100) + "%" : "â€”";
 
   if (stats.total > 0) {
     const avgDeepfake = avg(scanHistory.map(r => r.deepfakePct));
@@ -324,7 +318,7 @@ function refreshDashboard() {
     animateBar("fill-deep", "bar-deep", Math.round(avgDeepfake));
     animateBar("fill-manip", "bar-manip", Math.round(Math.min(100, avgDeepfake * 0.7)));
     animateBar("fill-gan", "bar-gan", Math.round(Math.min(100, avgDeepfake * 0.5)));
-    document.getElementById("dash-last-time").innerText = scanHistory[0]?.timestamp || "—";
+    document.getElementById("dash-last-time").innerText = scanHistory[0]?.timestamp || "â€”";
   }
 
   renderActivityFeed();
@@ -354,7 +348,7 @@ function renderActivityFeed() {
       <div class="activity-dot ${dotCls}"></div>
       <div class="activity-info">
         <div class="activity-name">${escapeHtml(r.name)}</div>
-        <div class="activity-meta">${r.timestamp} · ${r.confidence}% confidence</div>
+        <div class="activity-meta">${r.timestamp} Â· ${r.confidence}% confidence</div>
       </div>
       <span class="activity-badge ${badgeCls}">${badgeTxt}</span>
     </div>`;
@@ -395,7 +389,7 @@ function renderArchives() {
 
   const colors = { threat: "var(--danger)", suspicious: "#f59e0b", safe: "var(--success)" };
   const pillClass = { threat: "pill-threat", suspicious: "pill-suspicious", safe: "pill-safe" };
-  const labels = { threat: "⚠ Threat", suspicious: "⚡ Suspicious", safe: "✓ Safe" };
+  const labels = { threat: "âš  Threat", suspicious: "âš¡ Suspicious", safe: "âœ“ Safe" };
 
   tbody.innerHTML = filtered.map(r => {
     const color = colors[r.verdict];
@@ -488,9 +482,9 @@ function saveProfile() {
 let toastTimer;
 function showToast(msg, type = "success") {
   const toast = document.getElementById("toast");
-  const icons = { success: "✅", error: "❌", warn: "⚠️", info: "ℹ️" };
+  const icons = { success: "âœ…", error: "âŒ", warn: "âš ï¸", info: "â„¹ï¸" };
   const colors = { success: "var(--success)", error: "var(--danger)", warn: "#f59e0b", info: "var(--accent-cyan)" };
-  document.getElementById("toast-icon").innerText = icons[type] || "ℹ️";
+  document.getElementById("toast-icon").innerText = icons[type] || "â„¹ï¸";
   document.getElementById("toast-msg").innerText = msg;
   toast.style.borderColor = colors[type] || "var(--border-color)";
   toast.classList.add("show");
