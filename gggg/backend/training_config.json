@@ -1,4 +1,4 @@
-{
+﻿{
   "dataset": {
     "path": "C:\\Users\\bhara\\.cache\\kagglehub\\datasets\\hungle3401\\faceforensics\\versions\\1\\FF++",
     "real_dir": "real",
@@ -12,8 +12,8 @@
     "fallback_model": "google/vit-base-patch16-224-in21k",
     "num_labels": 2,
     "label_map": {
-      "0": "real",
-      "1": "fake"
+      "0": "Fake",
+      "1": "Real"
     }
   },
   "training": {
@@ -39,3 +39,4 @@
     "suspicious_threshold_upper": 0.65
   }
 }
+
